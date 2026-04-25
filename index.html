@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Surprise ❤️</title>
+
+<style>
+body { margin:0; font-family:Arial; overflow:hidden; }
+.section {
+  width:100vw; height:100vh; display:none;
+  justify-content:center; align-items:center;
+  flex-direction:column; color:white; text-align:center;
+  position:relative;
+}
+#login { display:flex; background:black; }
+#page1 { background:linear-gradient(45deg,#ff4e50,#fc913a); }
+#page2 { background:linear-gradient(45deg,#8e44ad,#3498db); }
+#page3 { background:black; }
+#page4 { background:black; }
+#page5 { background:#111; }
+#page6 { background:linear-gradient(45deg,#ff6a88,#ff99ac); }
+
+input,button { padding:10px; margin:10px; border:none; border-radius:5px; }
+
+/* hearts */
+.heart {
+  position:fixed; top:-10px; font-size:20px;
+  animation:fall linear infinite;
+}
+@keyframes fall { to { transform:translateY(100vh); } }
+
+/* slideshow */
+#slideshow {
+  width:80%; height:60%;
+  border-radius:15px; object-fit:cover;
+}
+.caption { margin-top:10px; }
+
+/* fireworks */
+#fireworks {
+  position:absolute; width:100%; height:100%;
+}
+#page4 h2 { position:relative; z-index:1; }
+
+/* typing */
+#letter {
+  width:70%; font-size:20px;
+  border-right:2px solid white;
+  white-space:pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 MUSIC -->
+<iframe id="ytmusic" width="0" height="0"
+src="https://www.youtube.com/embed/jgZxJ5W0M6Q?enablejsapi=1"
+allow="autoplay">
+</iframe>
+
+<!-- LOGIN -->
+<div id="login" class="section">
+  <h2>Enter Password ❤️</h2>
+  <input type="password" id="password">
+  <button onclick="checkPassword()">Enter</button>
+</div>
+
+<!-- PAGES -->
+<div id="page1" class="section">
+  <h1>🎉 Happiest Birthday My Princess 👑</h1>
+</div>
+
+<div id="page2" class="section">
+  <p>Tu majhya life madhli saglyat special aahes 💖</p>
+</div>
+
+<div id="page3" class="section" onclick="nextImage()">
+  <img id="slideshow" src="photo1.jpg">
+  <div class="caption" id="caption">My cutest moment 😍</div>
+</div>
+
+<div id="page4" class="section">
+  <canvas id="fireworks"></canvas>
+  <h2>Happy Birthday My Love ❤️</h2>
+</div>
+
+<div id="page5" class="section">
+  <div id="letter"></div>
+</div>
+
+<div id="page6" class="section">
+  <h2>Will you always be mine? 💍❤️</h2>
+  <button onclick="alert('I Love You Forever ❤️')">Yes 💖</button>
+</div>
+
+<script>
+let pages=["page1","page2","page3","page4","page5","page6"];
+let currentPage=0;
+
+function checkPassword(){
+  if(password.value==="pillu"){
+    login.style.display="none";
+
+    let iframe=document.getElementById("ytmusic");
+    iframe.src="https://www.youtube.com/embed/jgZxJ5W0M6Q?start=74&autoplay=1";
+
+    setTimeout(()=>{ iframe.src=""; },60000);
+
+    showPage();
+  } else alert("Wrong Password");
+}
+
+function showPage(){
+  if(currentPage<pages.length){
+    let p=document.getElementById(pages[currentPage]);
+    p.style.display="flex";
+
+    if(pages[currentPage]==="page5") startTyping();
+
+    setTimeout(()=>{
+      p.style.display="none";
+      currentPage++;
+      showPage();
+    },6000);
+  }
+}
+
+/* hearts */
+setInterval(()=>{
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="❤️";
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=(Math.random()*3+2)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+},300);
+
+/* slideshow */
+let images=["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg"];
+let captions=[
+"My cutest moment with you 😍",
+"Our perfect memory 💖",
+"Every moment special 💫",
+"The most beautiful girl ❤️"
+];
+let index=0;
+
+function nextImage(){
+  index=(index+1)%images.length;
+  slideshow.src=images[index];
+  caption.innerText=captions[index];
+}
+setInterval(nextImage,3000);
+
+/* fireworks */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+function createFirework(x,y){
+  for(let i=0;i<60;i++){
+    particles.push({
+      x,y,
+      speed:Math.random()*5+2,
+      angle:Math.random()*Math.PI*2,
+      radius:2
+    });
+  }
+}
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=Math.cos(p.angle)*p.speed;
+    p.y+=Math.sin(p.angle)*p.speed;
+    p.radius*=0.96;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+    ctx.fillStyle="white";
+    ctx.fill();
+    if(p.radius<0.5) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+setInterval(()=>{
+  createFirework(Math.random()*canvas.width,Math.random()*canvas.height/2);
+},700);
+animate();
+
+/* typing */
+let text=`My Love ❤️,
+
+Happy Birthday My Princess 👑
+I Love You Forever ❤️`;
+let i=0;
+function startTyping(){
+  letter.innerHTML="";
+  i=0;
+  function type(){
+    if(i<text.length){
+      letter.innerHTML+=text.charAt(i);
+      i++;
+      setTimeout(type,40);
+    }
+  }
+  type();
+}
+</script>
+
+</body>
+</html>
